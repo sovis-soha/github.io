@@ -244,7 +244,7 @@ td.num,th.num{text-align:right}
 /* v2.4 vote */
 .vfgrid{display:grid;grid-template-columns:90px 1fr 1.4fr;gap:8px 10px;align-items:center}.vfgrid .vh{font-size:12px;font-weight:700;color:var(--mute)}.vfgrid .vl{font-weight:700;font-size:13.5px}.vfgrid input{padding:9px 12px}
 .vcstat{display:flex;gap:6px;flex-wrap:wrap;margin-left:10px}.vcstat span{font-size:12.5px;padding:3px 10px;border-radius:999px;background:#f1f3f7;color:#5b6577}.vcstat .u{background:#e8f7f1;color:#0b8a5e}.vcstat .o{background:#fff4e0;color:#a96400}.vcstat .x{background:#f1f3f7;color:#8a94a6}
-.vctw{overflow:auto}.vctw th,.vctw td{text-align:left;vertical-align:top;padding:10px 8px;font-size:13px}.vctw td.money{text-align:right}
+.vctw{overflow:auto}.vctw table{width:100%}.vctw .vcs{font-size:12px;color:var(--mute);margin-top:3px;line-height:1.45}.vctw td.vcbtn{white-space:nowrap;text-align:right;width:1%}.vctw td.vcbtn .btn{display:block;width:100%;margin:0 0 4px}.vctw th,.vctw td{text-align:left;vertical-align:top;padding:10px 8px;font-size:13px}.vctw td.money{text-align:right}
 .vcbar{height:8px;margin:0 20px;border-radius:999px;background:#f1f3f7;overflow:hidden}.vcbar i{display:block;height:100%;border-radius:999px}
 .vcuse{display:inline-block;font-weight:800;font-size:12.5px;padding:4px 10px;border-radius:999px;white-space:nowrap}.vcuse.u{background:#e8f7f1;color:#0b8a5e}.vcuse.o{background:#fff4e0;color:#b36b00}.vcuse.x{background:#f1f3f7;color:#8a94a6}
 tr.vc-used td{background:#fbfefc}tr.vc-exp td,tr.vc-void td{color:#a0a8b6}tr.vc-void td{text-decoration:line-through;text-decoration-color:#d0d6de}tr.vc-void td:nth-last-child(-n+2){text-decoration:none}
@@ -588,7 +588,7 @@ td.money{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       </div>
       <div class="or">처음이신가요?</div>
       <button type="button" class="btn-demo" id="demoBtn">👀 구경하러 가기 <small>· 예시 데이터로 체험 (저장 안 됨)</small></button>
-      <div class="l-foot">v2.6.3 · 소하검진센터 SEOK</div>
+      <div class="l-foot">v2.6.4 · 소하검진센터 SEOK</div>
     </div>
   </div>
 </div>
@@ -625,7 +625,7 @@ td.money{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <div class="side-foot">
       <div class="me"><span class="av" id="meAv">?</span><div><span id="meName">-</span><small id="mePart"></small></div></div>
       <div class="conn" style="margin-top:8px"><i id="connDot"></i><span id="connTxt">연결 중…</span></div>
-      <div class="ver">v2.6.3 | 소하검진센터 SEOK</div>
+      <div class="ver">v2.6.4 | 소하검진센터 SEOK</div>
       <div class="row2"><button id="pwBtn">비밀번호 변경</button><button id="logout"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>로그아웃</button></div>
     </div>
   </aside>
@@ -1557,7 +1557,7 @@ function backupMenu(){
   });
   $("bkJ").onclick=()=>run($("bkJ"),async()=>{
     const b=await freshBackupData();
-    downloadBlob(new Blob([JSON.stringify({app:"SOVIS",version:"2.6.3",exportedAt:new Date().toISOString(),exportedBy:ME.email,data:b.data,users:b.users},null,1)],{type:"application/json"}),"SOVIS_백업_"+stamp()+".json");
+    downloadBlob(new Blob([JSON.stringify({app:"SOVIS",version:"2.6.4",exportedAt:new Date().toISOString(),exportedBy:ME.email,data:b.data,users:b.users},null,1)],{type:"application/json"}),"SOVIS_백업_"+stamp()+".json");
   });
 }
 $("bkBtn").onclick=backupMenu;
@@ -1905,18 +1905,21 @@ function renderVoucher(){
     const years=[...new Set(all.map(vcYearOf).filter(Boolean))].sort().reverse(), f=vcFilter[k], yr=vcYear[k];
     const rows=all.filter(v=>(f==="all"||vcState(v)===f)&&(!yr||vcYearOf(v)===yr)&&(!q||[v.serial,v.program,v.receiver,v.target,v.reason,v.reqDept,v.sponsor,v.usedBy,v.usedRegNo,v.docNo,v.memo].join(" ").toLowerCase().includes(q))).sort(vcCmp);
     const live=all.length-n.void, pctUsed=live?Math.round(n.used/live*100):0, shown=q?rows:rows.slice(0,vcLimit[k]);
-    const head='<th>일련번호</th><th>프로그램</th><th>발급일자</th><th>유효기간</th><th>요청부서</th><th>수령인</th>'+(dev?'<th>발급횟수</th>':'')+'<th>발행사유</th>'+(dev?'<th>후원자</th><th class="num">후원액</th><th>입금일</th>':'')+'<th>사용 (등록번호 · 검진자 · 검진일자)</th><th></th>';
-    const row=v=>{ const st=vcState(v); return '<tr class="vc-'+st+'"><td class="nm" style="white-space:nowrap;font-family:Inter">'+esc(v.serial||"-")+'</td><td class="mini2" style="min-width:140px">'+esc(v.program||"")+'</td><td style="white-space:nowrap">'+esc(v.issueDate||"-")+'</td><td style="white-space:nowrap" class="mini2">'+(v.validFrom?esc(v.validFrom)+'<br>':'')+(v.validUntil?'~ '+esc(v.validUntil):'-')+'</td><td class="mini2">'+esc(v.reqDept||"-")+'</td><td class="mini2">'+esc(v.receiver||"-")+(v.target?'<div style="color:var(--mute)">대상: '+esc(v.target)+'</div>':'')+'</td>'
-      +(dev?'<td class="mini2" style="white-space:nowrap">'+esc(v.issueCount||"-")+'</td>':'')+'<td class="mini2">'+esc(v.reason||"-")+(v.memo?'<div style="color:var(--mute)">'+esc(v.memo)+'</div>':'')+'</td>'
-      +(dev?'<td class="mini2" style="white-space:nowrap">'+esc(v.sponsor||"-")+'</td><td class="money mini2">'+(v.donation?fmtMoney(v.donation):'-')+'</td><td class="mini2" style="white-space:nowrap">'+esc(v.depositDate||"-")+'</td>':'')
-      +'<td>'+(st==="used"?'<span class="vcuse u">✅ 사용완료</span><div class="mini2">'+(v.usedRegNo?esc(v.usedRegNo)+' · ':'')+'<b>'+esc(v.usedBy||"")+'</b>'+(v.usedDate?' · '+esc(v.usedDate):'')+'</div>':st==="void"?'<span class="vcuse x">⛔ 폐기</span>':st==="exp"?'<span class="vcuse x">⌛ 기간만료</span>':'<span class="vcuse o">⏳ 미사용</span>')+'</td>'
-      +'<td style="white-space:nowrap">'+(w?(st==="used"?'<button class="btn btn-sm" data-vcuse="'+esc(v.id)+'">사용 수정</button>':st==="void"?'':'<button class="btn btn-sm btn-p" data-vcuse="'+esc(v.id)+'">사용 처리</button>')+' <button class="btn btn-sm" data-vcedit="'+esc(v.id)+'">수정</button>':'')+'</td></tr>'; };
+    const head='<th>일련번호 · 프로그램</th><th>발급일 · 유효기간</th>'+(dev?'<th>후원자 · 후원액</th><th>발급횟수 · 비고</th>':'<th>요청부서 · 수령인</th><th>발행사유 · 비고</th>')+'<th>사용</th><th></th>';
+    const sub=t=>'<div class="vcs">'+t+'</div>';
+    const row=v=>{ const st=vcState(v); return '<tr class="vc-'+st+'"><td><div class="nm" style="font-family:Inter;white-space:nowrap">'+esc(v.serial||"-")+'</div>'+sub(esc(v.program||""))+'</td>'
+      +'<td style="white-space:nowrap">'+esc(v.issueDate||v.validFrom||"-")+sub(v.validUntil?'~ '+esc(v.validUntil):(v.validFrom&&v.validFrom!==v.issueDate?esc(v.validFrom)+' ~':'유효기간 없음'))+'</td>'
+      +(dev?'<td>'+esc(v.sponsor||"-")+sub((v.donation?fmtMoney(v.donation)+'원':'')+(v.depositDate?(v.donation?' · ':'')+esc(v.depositDate):''))+'</td>'
+           :'<td>'+esc(v.reqDept||"-")+sub(esc(v.receiver||"")+(v.target?(v.receiver?' · ':'')+'대상: '+esc(v.target):''))+'</td>')
+      +'<td>'+(dev?esc(v.issueCount||"-"):esc(v.reason||"-"))+((dev&&v.reason)||v.memo||v.docNo?sub([dev?v.reason:"",v.memo,v.docNo?"문서 "+v.docNo:""].filter(Boolean).map(esc).join(" · ")):'')+'</td>'
+      +'<td>'+(st==="used"?'<span class="vcuse u">✅ 사용완료</span>'+sub((v.usedRegNo?esc(v.usedRegNo)+' · ':'')+'<b>'+esc(v.usedBy||"")+'</b>'+(v.usedDate?' · '+esc(v.usedDate):'')):st==="void"?'<span class="vcuse x">⛔ 폐기</span>':st==="exp"?'<span class="vcuse x">⌛ 기간만료</span>':'<span class="vcuse o">⏳ 미사용</span>')+'</td>'
+      +'<td class="vcbtn">'+(w?(st==="used"?'<button class="btn btn-sm" data-vcuse="'+esc(v.id)+'">사용 수정</button>':st==="void"?'':'<button class="btn btn-sm btn-p" data-vcuse="'+esc(v.id)+'">사용 처리</button>')+'<button class="btn btn-sm" data-vcedit="'+esc(v.id)+'">수정</button>':'')+'</td></tr>'; };
     return '<div class="card vcCard" style="margin-bottom:16px"><div class="ph"><h3 style="color:'+col+'">'+(dev?"🤝":"🏥")+' '+lbl+' 발행</h3>'
       +'<div class="vcstat"><span>발행 <b>'+nf(all.length)+'</b></span><span class="u">사용 <b>'+nf(n.used)+'</b></span><span class="o">미사용 <b>'+nf(n.open)+'</b></span>'+(n.exp?'<span class="x">기간만료 <b>'+nf(n.exp)+'</b></span>':'')+(n.void?'<span class="x">폐기 <b>'+nf(n.void)+'</b></span>':'')+'</div>'
       +'<div class="right"><select class="sel" data-vcy="'+k+'"><option value="">전체 연도</option>'+years.map(y=>'<option'+(y===yr?" selected":"")+'>'+y+'</option>').join("")+'</select><div class="chips">'+[["all","전체"],["open","미사용"],["used","사용"],["exp","만료"]].map(([v,l])=>'<button class="chip'+(f===v?" on":"")+'" data-vcf="'+k+'|'+v+'">'+l+'</button>').join("")+'</div>'+(w?'<button class="btn btn-p btn-sm" data-vcadd="'+k+'">+ 발행 등록</button>':'')+'</div></div>'
       +'<div class="vcbar"><i style="width:'+pctUsed+'%;background:'+col+'"></i></div><div class="subt" style="padding:4px 20px 8px">사용률 '+pctUsed+'% (폐기 제외) · 최근 발급순 '+nf(Math.min(rows.length,vcLimit[k]))+' / '+nf(rows.length)+'건 표시 (검색하면 전체에서 찾아요)</div>'
-      +'<div class="tw vctw"><table style="min-width:'+(dev?1500:1100)+'px"><thead><tr>'+head+'</tr></thead><tbody>'
-      +(shown.length?shown.map(row).join(""):'<tr><td colspan="'+(dev?13:9)+'" class="empty">'+lbl+' 발행 내역이 없습니다.'+(w?' <b>+ 발행 등록</b>으로 추가하세요.':'')+'</td></tr>')
+      +'<div class="tw vctw"><table><thead><tr>'+head+'</tr></thead><tbody>'
+      +(shown.length?shown.map(row).join(""):'<tr><td colspan="6" class="empty">'+lbl+' 발행 내역이 없습니다.'+(w?' <b>+ 발행 등록</b>으로 추가하세요.':'')+'</td></tr>')
       +'</tbody></table></div>'+(rows.length>10?'<div style="text-align:center;padding:10px"><button class="btn btn-sm" data-vcmore="'+k+'">'+(vcLimit[k]>10?'▲ 최근 10건만 보기':'▼ 나머지 '+nf(rows.length-10)+'건 펼치기')+'</button></div>':'')+'</div>'; }).join("");
 }
 document.addEventListener("click",e=>{
